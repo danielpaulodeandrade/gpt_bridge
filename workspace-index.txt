@@ -1,0 +1,54 @@
+WORKSPACE: gpt_bridge
+DIRECTORIES: 15
+FILES: 34
+
+gpt_bridge/
+├── .pytest_cache/
+│   ├── v/
+│   │   └── cache/
+│   │       ├── lastfailed
+│   │       └── nodeids
+│   ├── .gitignore
+│   ├── CACHEDIR.TAG
+│   └── README.md
+├── config/
+│   └── readme.md
+├── data/
+│   └── readme.md
+├── docs/
+│   ├── architecture.md
+│   └── readme.md
+├── runtime/
+├── scripts/
+│   ├── copy_last_response.py
+│   ├── fill_gpt_web_input.py
+│   ├── generate_workspace_index.py
+│   └── open_gpt_web.py
+├── src/
+│   └── gpt_bridge/
+│       ├── api/
+│       │   └── __init__.py
+│       ├── browser/
+│       │   ├── __init__.py
+│       │   └── gpt_web_client.py
+│       ├── policy/
+│       │   └── __init__.py
+│       ├── protocol/
+│       │   └── __init__.py
+│       ├── __init__.py
+│       ├── audit_logger.py
+│       ├── main.py
+│       ├── read_probe.py
+│       ├── request_interpreter.py
+│       ├── workspace_access.py
+│       └── workspace_search.py
+├── tests/
+│   ├── test_read_probe_context.py
+│   ├── test_read_probe_paths.py
+│   └── test_workspace_search.py
+├── .env.example
+├── .gitignore
+├── pytest.ini
+├── README.md
+├── requirements-dev.txt
+└── requirements.txt

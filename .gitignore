@@ -1,0 +1,47 @@
+
+# Ambiente Python
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+
+# Testes e ferramentas
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Estado local da bridge
+runtime/
+.browser-profile/
+.browser_profile/
+browser-profile/
+playwright-profile/
+selectors.local.json
+data/session/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+
+# Capturas, auditoria e dados locais
+data/captures/
+data/audit/
+
+# Backups e arquivos temporários
+*.bak
+*.log
+*.tmp
+*~
+
+# Arquivos temporários de teste
+scripts/test_request.json
+test_request.json
+tool_result_request.json
