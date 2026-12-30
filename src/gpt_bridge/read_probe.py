@@ -24,6 +24,8 @@ from gpt_bridge.workspace_access import (
     resolve_requested_file,
 )
 
+from gpt_bridge.session_registry import load_registry
+
 MODEL_ID = "gpt-web-bridge"
 CAPTURE_DIR = Path("data/captures/read_probe")
 WORKSPACE_INDEX = Path("workspace-index.txt")
@@ -40,7 +42,10 @@ selection_pending = None
 
 @asynccontextmanager
 async def lifespan(app):
-    client = GPTWebClient()
+    registry = load_registry()
+    client = GPTWebClient(
+        chat_url=registry["last_session_url"]
+    )
     try:
         await client.start()
         app.state.client = client
@@ -616,11 +621,44 @@ async def checked_ask(client, state, prompt, label):
         answer = await client.ask(prompt)
 
         after = await client.browser_status()
-        if (
-            not after.get("is_gpt_web")
-            or after.get("chat_id") != state["chat_id"]
-        ):
-            raise ValueError("Chat web mudou durante o envio.")
+
+        if not after.get("is_gpt_web") or not after.get("chat_id"):
+            raise ValueError(
+                "Não foi possível identificar a conversa criada ou utilizada."
+            )
+
+        initial_type = browser.get("chat_type")
+
+        if initial_type == "project_context":
+            if (
+                after.get("chat_type") != "project_chat"
+                or after.get("project_id") != browser.get("project_id")
+            ):
+                raise ValueError(
+                    "A conversa criada não pertence ao projeto "
+                    "selecionado inicialmente."
+                )
+
+        elif initial_type == "new_chat":
+            if after.get("chat_type") != "chat":
+                raise ValueError(
+                    "A nova conversa não foi identificada como chat sem projeto."
+                )
+
+        elif initial_type in ("chat", "project_chat"):
+            if (
+                browser.get("chat_id") != after.get("chat_id")
+                or browser.get("project_id") != after.get("project_id")
+            ):
+                raise ValueError(
+                    "O contexto da conversa mudou durante a consulta."
+                )
+
+        else:
+            raise ValueError(
+                f"Contexto inicial não reconhecido: {initial_type}"
+            )
+
 
     except Exception as error:
         save_capture(
@@ -921,19 +959,42 @@ async def completions(request: Request):
             answer = await client.ask(initial)
             after = await client.browser_status()
 
-            if (
-                not after.get("is_gpt_web")
-                or not after.get("chat_id")
-            ):
+            if not after.get("is_gpt_web") or not after.get("chat_id"):
                 raise ValueError(
-                    "Não foi possível identificar o chat web."
+                    "Não foi possível identificar a conversa criada ou utilizada."
                 )
 
-            if (
-                browser.get("chat_id")
-                and browser["chat_id"] != after["chat_id"]
-            ):
-                raise ValueError("Chat mudou durante a consulta.")
+            initial_type = browser.get("chat_type")
+
+            if initial_type == "project_context":
+                if (
+                    after.get("chat_type") != "project_chat"
+                    or after.get("project_id") != browser.get("project_id")
+                ):
+                    raise ValueError(
+                        "A conversa criada não pertence ao projeto "
+                        "selecionado inicialmente."
+                    )
+
+            elif initial_type == "new_chat":
+                if after.get("chat_type") != "chat":
+                    raise ValueError(
+                        "A nova conversa não foi identificada como chat sem projeto."
+                    )
+
+            elif initial_type in ("chat", "project_chat"):
+                if (
+                    browser.get("chat_id") != after.get("chat_id")
+                    or browser.get("project_id") != after.get("project_id")
+                ):
+                    raise ValueError(
+                        "O contexto da conversa mudou durante a consulta."
+                    )
+
+            else:
+                raise ValueError(
+                    f"Contexto inicial não reconhecido: {initial_type}"
+                )
 
             save_capture(
                 rid,
